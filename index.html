@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的暑假專屬數位回憶 | 數位回憶策展人</title>
+    <!-- 引入 Google Fonts：思源黑體與思源宋體，營造青春散文質感 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+    <!-- 引入 FontAwesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        /* 定義三種美感主題的 CSS 變數 (預設：海洋清爽風) */
+        :root {
+            --bg-main: #FAF8F5;        /* 淺米白背景 */
+            --bg-card: #FFFFFF;        /* 卡片純白背景 */
+            --bg-soft: #EEF6FA;        /* 柔和區塊底色 */
+            --text-primary: #1E293B;   /* 深岩灰主文字 */
+            --text-secondary: #475569; /* 次要說明文字 */
+            --color-primary: #0284C7;  /* 海洋藍主色 */
+            --color-primary-hover: #0369A1;
+            --color-accent: #F97316;   /* 陽光橘黃點綴 */
+            --color-accent-soft: #FFEDD5;
+            --border-color: #E2E8F0;
+        }
+
+        /* 主題二：森林露營風 */
+        [data-theme="forest"] {
+            --bg-main: #F7F6F0;        /* 暖米色背景 */
+            --bg-card: #FFFFFF;
+            --bg-soft: #ECF3EC;
+            --text-primary: #1F2922;
+            --text-secondary: #4B584E;
+            --color-primary: #2E6F40;  /* 森林綠主色 */
+            --color-primary-hover: #225430;
+            --color-accent: #D97706;   /* 大地橘點綴 */
+            --color-accent-soft: #FEF3C7;
+            --border-color: #DCE4DC;
+        }
+
+        /* 主題三：熱血運動風 */
+        [data-theme="sport"] {
+            --bg-main: #F8FAFC;        /* 純白微灰背景 */
+            --bg-card: #FFFFFF;
+            --bg-soft: #F1F5F9;
+            --text-primary: #0F172A;   /* 深炭灰主色 */
+            --text-secondary: #334155;
+            --color-primary: #1E293B;  /* 深炭灰主色 */
+            --color-primary-hover: #0F172A;
+            --color-accent: #EF4444;   /* 活力紅點綴 */
+            --color-accent-soft: #FEE2E2;
+            --border-color: #CBD5E1;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: 'Noto Sans TC', 'Inter', sans-serif;
+            transition: background-color 0.4s ease, color 0.4s ease;
+            overflow-x: hidden;
+        }
+
+        .font-serif-tc {
+            font-family: 'Noto Serif TC', serif;
+        }
+
+        /* 動態主題套用類別 */
+        .theme-bg-main { background-color: var(--bg-main); }
+        .theme-bg-card { background-color: var(--bg-card); }
+        .theme-bg-soft { background-color: var(--bg-soft); }
+        .theme-text-primary { color: var(--text-primary); }
+        .theme-text-secondary { color: var(--text-secondary); }
+        .theme-primary-bg { background-color: var(--color-primary); }
+        .theme-primary-bg:hover { background-color: var(--color-primary-hover); }
+        .theme-primary-text { color: var(--color-primary); }
+        .theme-accent-bg { background-color: var(--color-accent); }
+        .theme-accent-text { color: var(--color-accent); }
+        .theme-accent-soft-bg { background-color: var(--color-accent-soft); }
+        .theme-border { border-color: var(--border-color); }
+
+        /* 編輯模式下的視覺提示框 */
+        body.is-editing [contenteditable="true"] {
+            outline: 2px dashed var(--color-primary);
+            outline-offset: 4px;
+            border-radius: 6px;
+            background-color: rgba(255, 255, 255, 0.6);
+            cursor: text;
+            transition: all 0.2s ease;
+        }
+        body.is-editing [contenteditable="true"]:focus {
+            outline: 2px solid var(--color-accent);
+            background-color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        /* 預覽模式下隱藏編輯按鈕與提示 */
+        body:not(.is-editing) .edit-only {
+            display: none !important;
+        }
+
+        /* 捲動淡入動畫 */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 圖片懸停微放大效果 */
+        .gallery-img-wrapper img {
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .gallery-card:hover .gallery-img-wrapper img {
+            transform: scale(1.06);
+        }
+    </style>
+</head>
+<body class="is-editing antialiased selection:bg-orange-200 selection:text-slate-900">
+
+    <!-- ==================== 1. 頂部導覽列 ==================== -->
+    <header class="fixed top-0 left-0 right-0 z-40 backdrop-blur-md bg-white/80 border-b theme-border transition-colors duration-300">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <!-- 網站標誌 / 策展人名稱 -->
+            <a href="#" class="flex items-center gap-2.5 group">
+                <span class="w-9 h-9 rounded-xl theme-primary-bg text-white flex items-center justify-center shadow-sm group-hover:rotate-6 transition-transform">
+                    <i class="fa-solid fa-camera-retro text-sm"></i>
+                </span>
+                <div>
+                    <span class="font-bold text-base sm:text-lg tracking-wide theme-text-primary block leading-none" contenteditable="true" title="點擊可修改標題">SUMMER ARCHIVE</span>
+                    <span class="text-[11px] theme-text-secondary tracking-wider">九年級數位回憶策展</span>
+                </div>
+            </a>
+
+            <!-- 導覽連結 (桌機版) -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium theme-text-secondary">
+                <a href="#story" class="hover:opacity-75 transition-opacity">回憶故事</a>
+                <a href="#gallery" class="hover:opacity-75 transition-opacity">光影相簿</a>
+                <a href="#tags" class="hover:opacity-75 transition-opacity">關鍵字與結語</a>
+            </nav>
+
+            <!-- 右側模式切換按鈕 -->
+            <div class="flex items-center gap-2">
+                <button id="headerModeBtn" onclick="toggleMode()" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-white theme-accent-bg shadow-sm hover:opacity-90 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-eye"></i>
+                    <span id="headerModeText">切換預覽模式</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 2. 全螢幕視覺首圖 (Hero Section) ==================== -->
+    <section class="relative min-h-screen flex items-center justify-center pt-16 overflow-hidden">
+        <!-- 背景首圖 -->
+        <div class="absolute inset-0 z-0">
+            <img id="heroBgImg"
+                 src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=85"
+                 onerror="this.src='https://placehold.co/1920x1080/0284C7/FFFFFF?text=Summer+Sunrise+Memory'"
+                 alt="夏日海邊日出首圖"
+                 class="w-full h-full object-cover object-center">
+            <!-- 漸層遮罩確保文字清晰可讀 -->
+            <div class="absolute inset-0 bg-gradient-to-b from-slate-900/55 via-slate-900/40 to-slate-900/75"></div>
+        </div>
+
+        <!-- 編輯模式專用：更換首圖按鈕 -->
+        <button onclick="openReplaceModal('hero')" class="edit-only absolute top-20 right-4 sm:right-8 z-20 bg-white/90 hover:bg-white text-slate-800 px-3.5 py-2 rounded-full text-xs font-semibold shadow-lg backdrop-blur-sm flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-image theme-primary-text"></i> 更換首圖背景
+        </button>
+
+        <!-- 首圖文字內容 -->
+        <div class="relative z-10 max-w-4xl mx-auto px-6 text-center text-white">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-xs sm:text-sm tracking-widest uppercase mb-6">
+                <i class="fa-solid fa-sun text-amber-300"></i>
+                <span contenteditable="true">2026 SUMMER MEMORY • HUALIEN</span>
+            </div>
+
+            <h1 class="font-serif-tc text-3xl sm:text-5xl md:text-6xl font-bold leading-tight mb-6 drop-shadow-md" contenteditable="true">
+                清晨五點的七星潭，<br class="hidden sm:inline">當第一道橘紅躍出海平線
+            </h1>
+
+            <p class="text-base sm:text-xl text-slate-100/90 max-w-2xl mx-auto leading-relaxed mb-10 font-light" contenteditable="true">
+                海風帶著微涼的鹹味，浪花一遍遍刷過圓潤的鵝卵石。那一刻我才明白，原來等待日出的疲憊，會在太陽跳出海面的瞬間化作滿心感動。
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="#story" class="w-full sm:w-auto px-8 py-3.5 rounded-full theme-accent-bg text-white font-semibold text-base shadow-lg hover:scale-105 transition-transform flex items-center justify-center gap-2">
+                    <span>開始探索回憶</span>
+                    <i class="fa-solid fa-arrow-down text-sm"></i>
+                </a>
+                <span class="edit-only text-xs text-amber-200 bg-black/40 px-3 py-1.5 rounded-full backdrop-blur-sm">
+                    <i class="fa-solid fa-pen-to-square mr-1"></i>提示：直接點擊網頁上的任何文字即可修改內容
+                </span>
+            </div>
+        </div>
+
+        <!-- 底部波浪裝飾 -->
+        <div class="absolute bottom-0 left-0 right-0 z-10 leading-none">
+            <svg class="w-full h-10 sm:h-16" viewBox="0 0 1440 100" preserveAspectRatio="none">
+                <path fill="var(--bg-main)" class="transition-colors duration-400" d="M0,40 C360,110 1080,-20 1440,50 L1440,100 L0,100 Z"></path>
+            </svg>
+        </div>
+    </section>
+
+    <!-- ==================== 3. 故事敘事區塊 (約300字青春散文 + 事實查核互動) ==================== -->
+    <section id="story" class="py-16 sm:py-24 px-4 sm:px-6">
+        <div class="max-w-4xl mx-auto reveal">
+            <!-- 區塊標題 -->
+            <div class="text-center mb-10">
+                <span class="inline-block px-3.5 py-1 rounded-full text-xs font-bold tracking-wider uppercase theme-accent-soft-bg theme-accent-text mb-3">
+                    CHAPTER 01 • MEMORY STORY
+                </span>
+                <h2 class="font-serif-tc text-2xl sm:text-4xl font-bold theme-text-primary" contenteditable="true">
+                    海浪聲與橘子汽水色的黎明
+                </h2>
+                <p class="edit-only text-xs sm:text-sm theme-text-secondary mt-2">
+                    <i class="fa-solid fa-circle-info theme-primary-text mr-1"></i>
+                    請將下方 AI 生成範例改寫為你的真實故事，並檢查地點、時間是否正確（事實查核）。
+                </p>
+            </div>
+
+            <!-- 散文卡片 -->
+            <div class="theme-bg-card rounded-3xl p-6 sm:p-12 shadow-xl border theme-border relative transition-colors duration-400">
+                <!-- 裝飾引號 -->
+                <div class="w-12 h-12 rounded-2xl theme-bg-soft flex items-center justify-center mb-6">
+                    <i class="fa-solid fa-quote-left text-xl theme-primary-text"></i>
+                </div>
+
+                <!-- 故事元資訊 (時間 / 地點 / 天氣) -->
+                <div class="flex flex-wrap gap-3 sm:gap-6 text-xs sm:text-sm theme-text-secondary pb-6 mb-6 border-b theme-border">
+                    <div class="flex items-center gap-1.5">
+                        <i class="fa-regular fa-calendar theme-accent-text"></i>
+                        <span contenteditable="true">2026年 8月 12日 05:15 AM</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <i class="fa-solid fa-location-dot theme-accent-text"></i>
+                        <span contenteditable="true">花蓮縣新城鄉・七星潭海岸</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <i class="fa-solid fa-wind theme-accent-text"></i>
+                        <span contenteditable="true">微風徐徐・氣溫 24°C</span>
+                    </div>
+                </div>
+
+                <!-- 300字感性青春散文本文 -->
+                <article id="storyContent" contenteditable="true" oninput="updateWordCount()" class="space-y-5 text-base sm:text-lg leading-loose theme-text-primary font-normal">
+                    <p>
+                        鬧鐘在凌晨四點響起時，我其實差點按掉繼續睡。但想到這是九年級開學前最後一趟旅行，我還是咬牙爬起床，和家人一起摸黑走向七星潭海邊。剛抵達時，整片太平洋還沉睡在深邃的墨藍色裡，微涼的海風吹在臉上，帶著淡淡的鹹味與夏夜殘留的露水氣息。
+                    </p>
+                    <p>
+                        我們坐在冰涼的鵝卵石灘上，聽著海浪規律地拍打岸邊，發出一陣陣「嘩啦——沙沙」的清脆聲響，那是石頭彼此摩擦獨有的旋律。漸漸地，遠方的海平線透出一抹淡淡的粉紫，接著暈染成溫暖的橘子汽水色。
+                    </p>
+                    <p>
+                        五點二十五分，一顆耀眼的金色火球終於躍出海面，萬道金光瞬間鋪滿整片海面，波光粼粼得讓人睜不開眼。那一刻，所有的睡意全都消失了，心裡只有滿滿的震撼與平靜。這片日出教會我，只要願意堅持熬過黑暗，最美的風景總會在前方等著我們。
+                    </p>
+                </article>
+
+                <!-- 底部工具列：即時字數統計 & 事實查核小幫手 -->
+                <div class="mt-8 pt-5 border-t theme-border flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs sm:text-sm">
+                    <div class="flex items-center gap-3 theme-text-secondary">
+                        <span class="px-3 py-1 rounded-full theme-bg-soft font-medium">
+                            目前字數：<strong id="wordCount" class="theme-primary-text">0</strong> 字 (目標約 300 字)
+                        </span>
+                    </div>
+
+                    <div class="edit-only flex items-center gap-2">
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none theme-text-secondary hover:opacity-80">
+                            <input type="checkbox" id="factCheckBox" class="w-4 h-4 rounded accent-sky-600">
+                            <span>我已完成人工事實查核與語氣潤飾</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 4. 回憶相簿與 AI 意境圖展示區 ==================== -->
+    <section id="gallery" class="py-16 sm:py-24 px-4 sm:px-6 theme-bg-soft transition-colors duration-400">
+        <div class="max-w-6xl mx-auto">
+            <!-- 區塊標題 -->
+            <div class="text-center max-w-2xl mx-auto mb-14 reveal">
+                <span class="inline-block px-3.5 py-1 rounded-full text-xs font-bold tracking-wider uppercase theme-accent-soft-bg theme-accent-text mb-3">
+                    CHAPTER 02 • VISUAL CURATION
+                </span>
+                <h2 class="font-serif-tc text-2xl sm:text-4xl font-bold theme-text-primary mb-3" contenteditable="true">
+                    定格的瞬間與 AI 意境重現
+                </h2>
+                <p class="text-sm sm:text-base theme-text-secondary" contenteditable="true">
+                    結合手機拍下的真實紀錄，與透過 AI 繪圖工具生成的氛圍意境圖，拼湊出最立體的夏日記憶。點擊圖片可放大欣賞。
+                </p>
+            </div>
+
+            <!-- 圖文交錯卡片網格 (5張卡片：3張真實照片 + 2張AI氛圍圖) -->
+            <div class="space-y-12 sm:space-y-16" id="galleryContainer">
+
+                <!-- 卡片 1：真實照片 (左圖右文) -->
+                <div class="gallery-card reveal theme-bg-card rounded-3xl overflow-hidden shadow-lg border theme-border grid grid-cols-1 lg:grid-cols-12 items-center">
+                    <div class="lg:col-span-7 relative gallery-img-wrapper overflow-hidden h-64 sm:h-80 lg:h-96 cursor-pointer" onclick="openLightbox('img-1', 'caption-1')">
+                        <img id="img-1"
+                             src="https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=1200&q=80"
+                             onerror="this.src='https://placehold.co/800x600/0284C7/FFFFFF?text=Real+Photo+1'"
+                             alt="海浪與鵝卵石海灘"
+                             class="w-full h-full object-cover">
+                        <!-- 標籤：真實照片 -->
+                        <span class="absolute top-4 left-4 bg-slate-900/75 backdrop-blur-md text-white text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5">
+                            <i class="fa-solid fa-camera text-sky-400"></i> 真實照片紀錄
+                        </span>
+                        <!-- 放大提示 -->
+                        <span class="absolute bottom-4 right-4 bg-white/85 text-slate-800 w-9 h-9 rounded-full flex items-center justify-center shadow-md">
+                            <i class="fa-solid fa-expand text-sm"></i>
+                        </span>
+                    </div>
+                    <div class="lg:col-span-5 p-6 sm:p-10">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold tracking-widest theme-primary-text uppercase">PHOTO 01 • REALITY</span>
+                            <button onclick="openReplaceModal('img-1')" class="edit-only text-xs px-3 py-1 rounded-full theme-bg-soft theme-primary-text font-semibold hover:opacity-80 transition">
+                                <i class="fa-solid fa-rotate mr-1"></i>替換照片
+                            </button>
+                        </div>
+                        <h3 class="font-serif-tc text-xl sm:text-2xl font-bold theme-text-primary mb-3" contenteditable="true">
+                            浪花刷過鵝卵石的晨光
+                        </h3>
+                        <p id="caption-1" class="text-sm sm:text-base theme-text-secondary leading-relaxed" contenteditable="true">
+                            早晨五點半的海岸線，陽光剛剛把海浪染成透明的金黃色。沒有細沙黏腳，只有一顆顆被海水打磨得發亮的圓潤石頭，每退潮一次就發出清脆的合奏。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 卡片 2：AI 生成氛圍圖 (右圖左文) -->
+                <div class="gallery-card reveal theme-bg-card rounded-3xl overflow-hidden shadow-lg border theme-border grid grid-cols-1 lg:grid-cols-12 items-center">
+                    <div class="lg:col-span-5 p-6 sm:p-10 order-2 lg:order-1">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold tracking-widest theme-accent-text uppercase">AI ART 02 • ATMOSPHERE</span>
+                            <button onclick="openReplaceModal('img-2')" class="edit-only text-xs px-3 py-1 rounded-full theme-accent-soft-bg theme-accent-text font-semibold hover:opacity-80 transition">
+                                <i class="fa-solid fa-rotate mr-1"></i>替換圖片
+                            </button>
+                        </div>
+                        <h3 class="font-serif-tc text-xl sm:text-2xl font-bold theme-text-primary mb-3" contenteditable="true">
+                            橘子汽水色的雲彩幻境
+                        </h3>
+                        <p id="caption-2" class="text-sm sm:text-base theme-text-secondary leading-relaxed mb-4" contenteditable="true">
+                            當時天空的漸層實在太夢幻，手機拍不出肉眼看到的震撼，於是我用 AI 繪圖工具輸入關鍵字，重現了那片彷彿打翻橘子汽水般的夢幻雲海。
+                        </p>
+                        <div class="p-3 rounded-xl theme-bg-soft text-xs theme-text-secondary font-mono" contenteditable="true">
+                            <strong>AI 提示詞：</strong>Sunrise over pebble beach, warm orange soda sky, dreamy summer glow, soft film style
+                        </div>
+                    </div>
+                    <div class="lg:col-span-7 relative gallery-img-wrapper overflow-hidden h-64 sm:h-80 lg:h-96 cursor-pointer order-1 lg:order-2" onclick="openLightbox('img-2', 'caption-2')">
+                        <img id="img-2"
+                             src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80"
+                             onerror="this.src='https://placehold.co/800x600/F97316/FFFFFF?text=AI+Generated+Art+1'"
+                             alt="AI 生成橘色晨光意境圖"
+                             class="w-full h-full object-cover">
+                        <!-- 標籤：AI 生成氛圍圖 -->
+                        <span class="absolute top-4 left-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-md">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> AI 生成氛圍圖
+                        </span>
+                        <span class="absolute bottom-4 right-4 bg-white/85 text-slate-800 w-9 h-9 rounded-full flex items-center justify-center shadow-md">
+                            <i class="fa-solid fa-expand text-sm"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 卡片 3~5：三欄精選展示列 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+                    <!-- 卡片 3：真實照片 -->
+                    <div class="gallery-card reveal theme-bg-card rounded-3xl overflow-hidden shadow-md border theme-border flex flex-col">
+                        <div class="relative gallery-img-wrapper overflow-hidden h-56 cursor-pointer" onclick="openLightbox('img-3', 'caption-3')">
+                            <img id="img-3"
+                                 src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80"
+                                 onerror="this.src='https://placehold.co/600x400/0284C7/FFFFFF?text=Real+Photo+2'"
+                                 alt="蔚藍海岸線"
+                                 class="w-full h-full object-cover">
+                            <span class="absolute top-3 left-3 bg-slate-900/75 backdrop-blur-md text-white text-[11px] font-semibold px-2.5 py-1 rounded-full flex items-center gap-1">
+                                <i class="fa-solid fa-camera text-sky-400"></i> 真實照片紀錄
+                            </span>
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-[11px] font-bold theme-primary-text">PHOTO 03</span>
+                                    <button onclick="openReplaceModal('img-3')" class="edit-only text-xs theme-primary-text hover:underline font-semibold">
+                                        <i class="fa-solid fa-rotate mr-1"></i>替換
+                                    </button>
+                                </div>
+                                <h4 class="font-serif-tc text-lg font-bold theme-text-primary mb-2" contenteditable="true">
+                                    漸層藍的太平洋
+                                </h4>
+                                <p id="caption-3" class="text-sm theme-text-secondary leading-relaxed" contenteditable="true">
+                                    太陽完全升起後，海水呈現出牛奶藍與深寶藍的夢幻交界，看著海平線讓人覺得所有煩惱都變得很渺小。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 卡片 4：AI 生成氛圍圖 -->
+                    <div class="gallery-card reveal theme-bg-card rounded-3xl overflow-hidden shadow-md border theme-border flex flex-col">
+                        <div class="relative gallery-img-wrapper overflow-hidden h-56 cursor-pointer" onclick="openLightbox('img-4', 'caption-4')">
+                            <img id="img-4"
+                                 src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=800&q=80"
+                                 onerror="this.src='https://placehold.co/600x400/F97316/FFFFFF?text=AI+Generated+Art+2'"
+                                 alt="AI 生成海浪星光"
+                                 class="w-full h-full object-cover">
+                            <span class="absolute top-3 left-3 bg-gradient-to-r from-orange-500 to-amber-500 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full flex items-center gap-1">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> AI 生成氛圍圖
+                            </span>
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-[11px] font-bold theme-accent-text">AI ART 04</span>
+                                    <button onclick="openReplaceModal('img-4')" class="edit-only text-xs theme-accent-text hover:underline font-semibold">
+                                        <i class="fa-solid fa-rotate mr-1"></i>替換
+                                    </button>
+                                </div>
+                                <h4 class="font-serif-tc text-lg font-bold theme-text-primary mb-2" contenteditable="true">
+                                    聽見海浪的頻率
+                                </h4>
+                                <p id="caption-4" class="text-sm theme-text-secondary leading-relaxed" contenteditable="true">
+                                    這張 AI 意境圖捕捉了海浪拍打時濺起的晶瑩水花，像極了青春裡閃閃發亮的每一個瞬間。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 卡片 5：真實照片 -->
+                    <div class="gallery-card reveal theme-bg-card rounded-3xl overflow-hidden shadow-md border theme-border flex flex-col">
+                        <div class="relative gallery-img-wrapper overflow-hidden h-56 cursor-pointer" onclick="openLightbox('img-5', 'caption-5')">
+                            <img id="img-5"
+                                 src="https://images.unsplash.com/photo-1473496169904-658ba7c44d8a?auto=format&fit=crop&w=800&q=80"
+                                 onerror="this.src='https://placehold.co/600x400/0284C7/FFFFFF?text=Real+Photo+3'"
+                                 alt="海岸單車道"
+                                 class="w-full h-full object-cover">
+                            <span class="absolute top-3 left-3 bg-slate-900/75 backdrop-blur-md text-white text-[11px] font-semibold px-2.5 py-1 rounded-full flex items-center gap-1">
+                                <i class="fa-solid fa-camera text-sky-400"></i> 真實照片紀錄
+                            </span>
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-[11px] font-bold theme-primary-text">PHOTO 05</span>
+                                    <button onclick="openReplaceModal('img-5')" class="edit-only text-xs theme-primary-text hover:underline font-semibold">
+                                        <i class="fa-solid fa-rotate mr-1"></i>替換
+                                    </button>
+                                </div>
+                                <h4 class="font-serif-tc text-lg font-bold theme-text-primary mb-2" contenteditable="true">
+                                    沿著海岸線的歸途
+                                </h4>
+                                <p id="caption-5" class="text-sm theme-text-secondary leading-relaxed" contenteditable="true">
+                                    看完日出後沿著濱海步道散步回家，陽光暖暖地灑在肩膀上，帶著滿滿的能量迎接即將到來的九年級生活。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 5. 頁尾：回憶關鍵字標籤與預覽/編輯切換 ==================== -->
+    <footer id="tags" class="py-16 px-4 sm:px-6 border-t theme-border theme-bg-main transition-colors duration-400">
+        <div class="max-w-4xl mx-auto text-center reveal">
+            <h3 class="font-serif-tc text-xl sm:text-2xl font-bold theme-text-primary mb-3">
+                我的暑假回憶關鍵字
+            </h3>
+            <p class="text-xs sm:text-sm theme-text-secondary mb-6 edit-only">
+                點擊下方標籤文字即可修改成屬於你的回憶關鍵字
+            </p>
+
+            <!-- 關鍵字標籤群 -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-10">
+                <span contenteditable="true" class="px-4 py-2 rounded-full text-sm font-medium theme-bg-soft theme-primary-text border theme-border">#清晨五點的七星潭</span>
+                <span contenteditable="true" class="px-4 py-2 rounded-full text-sm font-medium theme-accent-soft-bg theme-accent-text">#橘子汽水色日出</span>
+                <span contenteditable="true" class="px-4 py-2 rounded-full text-sm font-medium theme-bg-soft theme-primary-text border theme-border">#海浪與鵝卵石</span>
+                <span contenteditable="true" class="px-4 py-2 rounded-full text-sm font-medium theme-bg-soft theme-primary-text border theme-border">#九年級前的充電之旅</span>
+                <span contenteditable="true" class="px-4 py-2 rounded-full text-sm font-medium theme-accent-soft-bg theme-accent-text">#AI數位策展</span>
+            </div>
+
+            <!-- 展示與發佈操作卡片 -->
+            <div class="theme-bg-card rounded-2xl p-6 sm:p-8 border theme-border shadow-sm max-w-2xl mx-auto mb-10">
+                <p class="text-sm theme-text-secondary mb-4">
+                    完成文字修改與照片替換了嗎？切換至「預覽模式」即可隱藏所有編輯框線，方便你截圖或向全班同學展示成果！
+                </p>
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button onclick="toggleMode()" id="footerModeBtn" class="px-6 py-3 rounded-full text-sm font-bold text-white theme-primary-bg shadow-md transition flex items-center gap-2">
+                        <i class="fa-solid fa-eye"></i>
+                        <span id="footerModeText">一鍵切換預覽模式</span>
+                    </button>
+                    <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="px-5 py-3 rounded-full text-sm font-semibold theme-bg-soft theme-text-primary hover:opacity-80 transition">
+                        <i class="fa-solid fa-arrow-up mr-1"></i>回到頂部
+                    </button>
+                </div>
+            </div>
+
+            <p class="text-xs theme-text-secondary">
+                © 2026 數位回憶策展人專案 • Designed with AI Co-pilot • 創作者：<span contenteditable="true" class="font-semibold underline">九年級 吳同學</span>
+            </p>
+        </div>
+    </footer>
+
+    <!-- ==================== 浮動工具列：配色主題切換器 ==================== -->
+    <div class="fixed bottom-5 right-5 z-40">
+        <div class="bg-white/95 backdrop-blur-md border border-slate-200 shadow-2xl rounded-2xl p-3 flex flex-col gap-2">
+            <div class="text-[11px] font-bold text-slate-500 px-1 flex items-center justify-between">
+                <span><i class="fa-solid fa-palette mr-1 text-sky-600"></i>美感主題切換</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <!-- 主題 1：海洋清爽風 -->
+                <button onclick="setTheme('ocean')" id="btn-ocean" class="theme-btn ring-2 ring-sky-500 px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-50 text-sky-800 flex items-center gap-1.5 transition">
+                    <span class="w-3 h-3 rounded-full bg-sky-500 inline-block"></span>
+                    海洋清爽
+                </button>
+                <!-- 主題 2：森林露營風 -->
+                <button onclick="setTheme('forest')" id="btn-forest" class="theme-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 flex items-center gap-1.5 transition hover:bg-emerald-100">
+                    <span class="w-3 h-3 rounded-full bg-emerald-700 inline-block"></span>
+                    森林露營
+                </button>
+                <!-- 主題 3：熱血運動風 -->
+                <button onclick="setTheme('sport')" id="btn-sport" class="theme-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-800 flex items-center gap-1.5 transition hover:bg-slate-200">
+                    <span class="w-3 h-3 rounded-full bg-red-500 inline-block"></span>
+                    熱血運動
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 互動視窗 1：圖片放大燈箱 (Lightbox) ==================== -->
+    <div id="lightboxModal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm hidden items-center justify-center p-4" onclick="closeLightbox(event)">
+        <button onclick="closeLightbox(event, true)" class="absolute top-5 right-5 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 w-11 h-11 rounded-full flex items-center justify-center text-xl transition">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="max-w-4xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
+            <img id="lightboxImg" src="" alt="放大檢視圖片" class="max-h-[75vh] w-auto rounded-2xl shadow-2xl object-contain mb-4">
+            <p id="lightboxCaption" class="text-white/90 text-sm sm:text-base text-center max-w-2xl bg-white/10 px-6 py-3 rounded-2xl backdrop-blur-md"></p>
+        </div>
+    </div>
+
+    <!-- ==================== 互動視窗 2：替換照片 (網址或本機上傳) ==================== -->
+    <div id="replaceModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-800">
+                    <i class="fa-solid fa-image text-sky-600 mr-2"></i>替換回憶照片 / AI 圖
+                </h3>
+                <button onclick="closeReplaceModal()" class="text-slate-400 hover:text-slate-600 text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-5">
+                <!-- 方式 A：上傳本機電腦/手機照片 -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-2">方式 1：從電腦或手機選擇照片</label>
+                    <label class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-sky-300 rounded-2xl cursor-pointer bg-sky-50/50 hover:bg-sky-50 transition">
+                        <i class="fa-solid fa-cloud-arrow-up text-2xl text-sky-500 mb-1"></i>
+                        <span class="text-xs font-semibold text-sky-700">點擊選擇本機圖片檔案</span>
+                        <input type="file" id="localFileInput" accept="image/*" class="hidden" onchange="handleLocalFile(event)">
+                    </label>
+                </div>
+
+                <div class="relative flex py-1 items-center">
+                    <div class="flex-grow border-t border-slate-200"></div>
+                    <span class="flex-shrink mx-3 text-xs text-slate-400">或</span>
+                    <div class="flex-grow border-t border-slate-200"></div>
+                </div>
+
+                <!-- 方式 B：貼上圖片網址 -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-2">方式 2：貼上圖片網址 (URL)</label>
+                    <input type="url" id="imageUrlInput" placeholder="https://..." class="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button onclick="closeReplaceModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">取消</button>
+                    <button onclick="applyImageUrl()" class="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 shadow-sm">套用網址</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 提示訊息框 (Toast) ==================== -->
+    <div id="toastMsg" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900/90 text-white text-xs sm:text-sm px-5 py-2.5 rounded-full shadow-lg backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300">
+        提示訊息
+    </div>
+
+    <!-- ==================== JavaScript 互動邏輯 ==================== -->
+    <script>
+        let currentTargetImgId = null;
+
+        // 1. 顯示優雅的提示訊息 (取代 alert)
+        function showToast(message) {
+            const toast = document.getElementById('toastMsg');
+            toast.textContent = message;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2600);
+        }
+
+        // 2. 切換「編輯模式」與「預覽展示模式」
+        function toggleMode() {
+            const body = document.body;
+            const isEditing = body.classList.toggle('is-editing');
+            const editables = document.querySelectorAll('[contenteditable]');
+
+            editables.forEach(el => {
+                el.setAttribute('contenteditable', isEditing ? 'true' : 'false');
+            });
+
+            const headerText = document.getElementById('headerModeText');
+            const footerText = document.getElementById('footerModeText');
+
+            if (isEditing) {
+                headerText.textContent = '切換預覽模式';
+                footerText.textContent = '一鍵切換預覽模式';
+                showToast('✏️ 已進入編輯模式：點擊文字即可修改，也可替換照片');
+            } else {
+                headerText.textContent = '返回編輯模式';
+                footerText.textContent = '返回編輯模式繼續修改';
+                showToast('✨ 已進入純淨預覽模式：可進行截圖或向同學展示！');
+            }
+        }
+
+        // 3. 切換三種作業規定的美感配色主題
+        function setTheme(themeName) {
+            const html = document.documentElement;
+            if (themeName === 'ocean') {
+                html.removeAttribute('data-theme');
+            } else {
+                html.setAttribute('data-theme', themeName);
+            }
+
+            // 更新按鈕外框選中狀態
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-sky-500', 'ring-emerald-600', 'ring-red-500');
+            });
+
+            const activeBtn = document.getElementById(`btn-${themeName}`);
+            if (themeName === 'ocean') activeBtn.classList.add('ring-2', 'ring-sky-500');
+            if (themeName === 'forest') activeBtn.classList.add('ring-2', 'ring-emerald-600');
+            if (themeName === 'sport') activeBtn.classList.add('ring-2', 'ring-red-500');
+
+            const names = {
+                ocean: '海洋清爽風（淺米白 × 海洋藍 × 陽光橘）',
+                forest: '森林露營風（暖米色 × 森林綠 × 大地橘）',
+                sport: '熱血運動風（純白微灰 × 深炭灰 × 活力紅）'
+            };
+            showToast(`🎨 已套用主題：${names[themeName]}`);
+        }
+
+        // 4. 即時計算故事字數 (扣除空白與換行)
+        function updateWordCount() {
+            const storyEl = document.getElementById('storyContent');
+            const text = storyEl.innerText.replace(/\s+/g, '');
+            document.getElementById('wordCount').textContent = text.length;
+        }
+
+        // 5. Lightbox 燈箱放大檢視功能
+        function openLightbox(imgId, captionId) {
+            const imgEl = document.getElementById(imgId);
+            const captionEl = document.getElementById(captionId);
+            const modal = document.getElementById('lightboxModal');
+
+            document.getElementById('lightboxImg').src = imgEl.src;
+            document.getElementById('lightboxCaption').textContent = captionEl ? captionEl.innerText : '';
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLightbox(event, force = false) {
+            if (force || event.target.id === 'lightboxModal') {
+                const modal = document.getElementById('lightboxModal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        // 6. 替換照片互動視窗 (支援本機上傳與網址輸入)
+        function openReplaceModal(targetId) {
+            currentTargetImgId = targetId;
+            document.getElementById('imageUrlInput').value = '';
+            document.getElementById('localFileInput').value = '';
+            const modal = document.getElementById('replaceModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeReplaceModal() {
+            const modal = document.getElementById('replaceModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function applyImageUrl() {
+            const url = document.getElementById('imageUrlInput').value.trim();
+            if (!url) {
+                showToast('⚠️ 請輸入有效的圖片網址');
+                return;
+            }
+            updateTargetImage(url);
+            closeReplaceModal();
+            showToast('🖼️ 已成功透過網址更新圖片！');
+        }
+
+        function handleLocalFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                updateTargetImage(e.target.result);
+                closeReplaceModal();
+                showToast('📸 已成功上傳並替換本機照片！');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateTargetImage(newSrc) {
+            if (currentTargetImgId === 'hero') {
+                document.getElementById('heroBgImg').src = newSrc;
+            } else if (currentTargetImgId) {
+                document.getElementById(currentTargetImgId).src = newSrc;
+            }
+        }
+
+        // 7. 捲動淡入動畫偵測 (Intersection Observer)
+        function initScrollReveal() {
+            const reveals = document.querySelectorAll('.reveal');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, { threshold: 0.12 });
+
+            reveals.forEach(el => observer.observe(el));
+        }
+
+        // 初始化執行
+        window.addEventListener('DOMContentLoaded', () => {
+            updateWordCount();
+            initScrollReveal();
+        });
+    </script>
+</body>
+</html>
